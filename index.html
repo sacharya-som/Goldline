@@ -152,9 +152,11 @@ td{border:0;padding:0;overflow-wrap:anywhere}td:nth-child(2){flex:1 1 55%}td:fir
   function show(tab){
     document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id===tab)});
     document.querySelectorAll('.tabs button').forEach(function(b){var on=b.dataset.tab===tab;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    document.querySelector('.tabs').style.display=tab==='welcome'?'none':'';
     window.scrollTo(0,0);
     document.dispatchEvent(new CustomEvent('goldline:show',{detail:tab}));
   }
+  document.querySelector('.tabs').style.display='none';
   document.querySelectorAll('[data-tab],[data-go]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab||b.dataset.go)})});
 })();
 </script>
