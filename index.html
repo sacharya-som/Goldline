@@ -32,13 +32,14 @@ input,select,textarea{background:#0c1a30;border-color:#3a5074}input:focus,select
 .welcome:after{pointer-events:none}
 .shell{padding-top:calc(18px + env(safe-area-inset-top,0px))}
 @media(max-width:720px){.shell{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}input,select,textarea{font-size:16px;min-width:0}.tabs{z-index:20}.tabs button{min-width:0;touch-action:manipulation}}
+@media(max-width:360px){.tabs{gap:2px;left:4px;right:4px}.tabs button{font-size:10px;padding:11px 2px}}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="top"><div class="brand"><div class="mark">G</div><div><strong>GOLDLINE</strong><small>PERSONAL FINANCE</small></div></div><div class="month-pill" id="monthLabel"></div></header>
 <nav class="tabs" aria-label="Main navigation">
-<button class="active" data-tab="welcome"><span>✦</span>Welcome</button><button data-tab="dashboard"><span>▦</span>Dashboard</button><button data-tab="expenses"><span>↗</span>Expenses</button><button data-tab="insights"><span>◷</span>Prediction</button>
+<button class="active" data-tab="welcome"><span>✦</span>Welcome</button><button data-tab="dashboard"><span>▦</span>Dashboard</button><button data-tab="expenses"><span>↗</span>Expenses</button><button data-tab="savings"><span>◆</span>Savings</button><button data-tab="insights"><span>◷</span>Prediction</button>
 </nav>
 <div class="notice warn hidden" id="dataWarning" role="alert" style="margin-top:14px"></div>
 <main>
@@ -59,19 +60,7 @@ input,select,textarea{background:#0c1a30;border-color:#3a5074}input:focus,select
 
 <div class="section-head"><h2>Goldline savings</h2><span class="muted">Recorded contributions only</span></div>
 <div class="grid stats"><div class="card"><div class="metric-label">SAVED THIS MONTH</div><div class="metric green" id="savedMetric">₹0</div></div><div class="card"><div class="metric-label">SAVINGS RATE</div><div class="metric" id="savingRateMetric">0%</div></div><div class="card"><div class="metric-label">AFTER EXPENSES + SAVINGS</div><div class="metric gold" id="freeBalanceMetric">₹0</div></div></div>
-<div class="card" style="margin-top:14px">
-<h3 id="savingFormTitle">Add a savings contribution</h3>
-<form id="savingForm" class="form-grid">
-<div class="field"><label for="savingDate">Date</label><input id="savingDate" type="date" required></div>
-<div class="field"><label for="savingAmount">Amount (₹)</label><input id="savingAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
-<div class="field"><label for="savingCategory">Savings category</label><select id="savingCategory"><option>Emergency Fund</option><option>Mutual Funds / SIP</option><option>PPF</option><option>Gold</option><option>Fixed Deposit</option><option>Recurring Deposit</option><option>EPF / VPF</option><option>NPS</option><option>Other Savings</option></select></div>
-<div class="field"><label for="customSavingCategory">Custom category (optional)</label><input id="customSavingCategory" maxlength="40" placeholder="e.g. Child education"></div>
-<div class="field wide"><label for="savingDescription">Description / note</label><input id="savingDescription" maxlength="120" placeholder="Optional note"></div>
-<div class="wide actions"><button class="btn" type="submit" id="submitSaving">Add saving</button><button class="btn secondary hidden" type="button" id="cancelSavingEdit">Cancel edit</button></div>
-</form>
-</div>
 <div class="grid two" style="margin-top:14px"><div class="card"><h3>Category-wise savings</h3><div id="savingBreakdown" class="comparison"></div></div><div class="card"><h3>Monthly savings trend</h3><div id="savingTrend" class="comparison"></div></div></div>
-<div class="card" style="margin-top:14px"><div class="row wrap"><h3 style="margin:0">Savings history</h3><span class="muted" id="savingCount"></span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category / Note</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="savingRows"></tbody></table></div><div class="empty hidden" id="emptySavings">No savings recorded for this month.</div></div>
 </section>
 <section class="view" id="expenses">
 <div class="eyebrow">Transaction register</div><h1 class="heading">Expenses</h1><p class="sub">Add each spend as it happens. Your dashboard and forecast update automatically.</p>
@@ -85,6 +74,21 @@ input,select,textarea{background:#0c1a30;border-color:#3a5074}input:focus,select
 </form></div>
 <div class="section-head"><h2>Transaction history</h2><span class="muted" id="transactionCount"></span></div>
 <div class="card"><div class="row wrap" style="margin-bottom:13px"><input id="searchExpense" placeholder="Search description or category…" style="flex:1;min-width:160px"><select id="filterType" style="width:auto"><option value="all">All types</option><option value="need">Needs</option><option value="want">Wants</option></select><button class="btn ghost small" id="exportCsv">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category / Description</th><th>Type</th><th>Payment</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="expenseRows"></tbody></table></div><div class="empty hidden" id="emptyExpenses">No expenses yet. Add your first transaction above.</div></div>
+</section>
+<section class="view" id="savings">
+<div class="eyebrow">Savings register</div><h1 class="heading">Savings</h1><p class="sub">Record each contribution as you make it. Your dashboard updates automatically.</p>
+<div class="card">
+<h3 id="savingFormTitle">Add a savings contribution</h3>
+<form id="savingForm" class="form-grid">
+<div class="field"><label for="savingDate">Date</label><input id="savingDate" type="date" required></div>
+<div class="field"><label for="savingAmount">Amount (₹)</label><input id="savingAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+<div class="field"><label for="savingCategory">Savings category</label><select id="savingCategory"><option>Emergency Fund</option><option>Mutual Funds / SIP</option><option>PPF</option><option>Gold</option><option>Fixed Deposit</option><option>Recurring Deposit</option><option>EPF / VPF</option><option>NPS</option><option>Other Savings</option></select></div>
+<div class="field"><label for="customSavingCategory">Custom category (optional)</label><input id="customSavingCategory" maxlength="40" placeholder="e.g. Child education"></div>
+<div class="field wide"><label for="savingDescription">Description / note</label><input id="savingDescription" maxlength="120" placeholder="Optional note"></div>
+<div class="wide actions"><button class="btn" type="submit" id="submitSaving">Add saving</button><button class="btn secondary hidden" type="button" id="cancelSavingEdit">Cancel edit</button></div>
+</form>
+</div>
+<div class="card" style="margin-top:14px"><div class="row wrap"><h3 style="margin:0">Savings history</h3><span class="muted" id="savingCount"></span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category / Note</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="savingRows"></tbody></table></div><div class="empty hidden" id="emptySavings">No savings recorded for this month.</div></div>
 </section>
 <section class="view" id="insights">
 <div class="eyebrow">Forward-looking finances</div><h1 class="heading">Prediction & advice</h1><p class="sub">Forecasts are estimates based on the transactions entered for this month. More history improves the signal.</p>
