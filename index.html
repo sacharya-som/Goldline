@@ -74,13 +74,21 @@ td{border:0;padding:0;overflow-wrap:anywhere}td:nth-child(2){flex:1 1 55%}td:fir
 @media(max-width:720px){.stats.top4{grid-template-columns:repeat(2,minmax(0,1fr))}.stats.top4 .card:nth-child(n),.stats.pair .card:nth-child(n){grid-column:auto}}
 .stats.five{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:720px){.stats.five{grid-template-columns:repeat(2,minmax(0,1fr))}.stats.five .card:nth-child(n){grid-column:auto}.stats.five .card:last-child{grid-column:1/-1}}
+#debitTable{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:10px}
+#debitTable thead{display:table-header-group}#debitTable tbody{display:table-row-group}#debitTable tr{display:table-row}
+#debitTable th,#debitTable td,#debitTable td:first-child,#debitTable td:last-child{display:table-cell;padding:9px 2px;font-size:12px;text-align:left;vertical-align:middle;color:var(--text);overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+#debitTable th{font-size:10px;color:var(--muted)}#debitTable th:nth-child(1){width:15%}#debitTable th:nth-child(2){width:18%}#debitTable th:nth-child(3){width:22%}#debitTable th:nth-child(4){width:21%}#debitTable th:nth-child(5){width:24%}
+.link{border:0;background:none;padding:0;text-align:left;text-decoration:underline;color:inherit;font:inherit}
+#debitTable select.status{width:100%;min-height:36px;padding:4px 2px;border:0;border-radius:8px;font-size:12px;font-weight:700;color:#14211c;background:#fdba74}
+#debitTable select.status.paid{background:#15803d;color:#fff}#debitTable select.status.late{background:#c1121f;color:#fff}
+.tabs button{min-width:0}@media(max-width:720px){.tabs{left:4px;right:4px;gap:1px}.tabs button{font-size:10px;padding-left:1px;padding-right:1px}}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="top"><div class="brand"><div class="mark" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 100 100"><path d="M18 74 V34 L50 60 L82 26 V74" fill="none" stroke="#fcd34d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>MONEYMARG</strong><small>PERSONAL FINANCE</small></div></div><div class="month-pill" id="monthLabel"></div></header>
 <nav class="tabs" aria-label="Main navigation">
-<button class="active" data-tab="welcome"><span>✦</span>Welcome</button><button data-tab="dashboard"><span>▦</span>Dashboard</button><button data-tab="expenses"><span>↗</span>Expenses</button><button data-tab="savings"><span>◆</span>Savings</button><button data-tab="insights"><span>◷</span>Prediction</button>
+<button class="active" data-tab="welcome"><span>✦</span>Welcome</button><button data-tab="dashboard"><span>▦</span>Dashboard</button><button data-tab="expenses"><span>↗</span>Expenses</button><button data-tab="savings"><span>◆</span>Savings</button><button data-tab="debits"><span>▣</span>Debits</button><button data-tab="insights"><span>◷</span>Prediction</button>
 </nav>
 <div class="notice warn hidden" id="dataWarning" role="alert" style="margin-top:14px"></div>
 <main>
@@ -135,6 +143,21 @@ td{border:0;padding:0;overflow-wrap:anywhere}td:nth-child(2){flex:1 1 55%}td:fir
 </div>
 <div class="card" style="margin-top:14px"><div class="row wrap"><h3 style="margin:0">Savings history</h3><span class="muted" id="savingCount"></span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category / Note</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="savingRows"></tbody></table></div><div class="empty hidden" id="emptySavings">No savings recorded for this month.</div></div>
 </section>
+<section class="view" id="debits">
+<div class="eyebrow">Monthly payments</div><h1 class="heading">Standard Debit</h1><p class="sub">Add each regular payment once. It starts as unpaid every month.</p>
+<div class="card"><div class="field"><label for="debitMonth">Month</label><input id="debitMonth" type="month"></div>
+<div class="notice warn hidden" id="debitCarry" style="margin-top:10px"></div>
+<table id="debitTable"><thead><tr><th>Due date</th><th>Type</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead><tbody id="debitRows"></tbody></table>
+<p class="muted" style="font-size:12px;margin-bottom:0">Tap a category to edit or delete it.</p></div>
+<div class="card" style="margin-top:14px"><h3 id="debitTitle">Add a standard debit</h3>
+<form id="debitForm" class="form-grid">
+<div class="field"><label for="debitDate">Due date (repeats monthly)</label><input id="debitDate" type="date" required></div>
+<div class="field"><label for="debitCategory">Category</label><select id="debitCategory"><optgroup label="Expenses"><option data-type="expense">Rent</option><option data-type="expense">EMI</option><option data-type="expense">Groceries</option><option data-type="expense">Food & dining</option><option data-type="expense">Transport</option><option data-type="expense">Utilities</option><option data-type="expense">Medical</option><option data-type="expense">Shopping</option><option data-type="expense">Entertainment</option><option data-type="expense">Subscriptions</option><option data-type="expense">Travel</option><option data-type="expense">Other</option></optgroup><optgroup label="Saving"><option data-type="saving">Emergency Fund</option><option data-type="saving">Mutual Funds / SIP</option><option data-type="saving">PPF</option><option data-type="saving">Gold</option><option data-type="saving">Fixed Deposit</option><option data-type="saving">Recurring Deposit</option><option data-type="saving">EPF / VPF</option><option data-type="saving">NPS</option><option data-type="saving">Other Savings</option></optgroup></select></div>
+<div class="field"><label for="debitAmount">Amount (₹)</label><input id="debitAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
+<div class="field" id="debitPayField"><label for="debitPayment">Payment mode</label><select id="debitPayment"><option>UPI</option><option>Cash</option><option>Credit card</option><option>Debit card</option><option>Bank transfer</option><option>Other</option></select></div>
+<div class="row wrap"><button class="btn" type="submit" id="debitSubmit">Add to list</button><button class="btn secondary hidden" type="button" id="debitCancel">Cancel</button><button class="btn danger hidden" type="button" id="debitDelete">Delete</button></div>
+</form></div>
+</section>
 <section class="view" id="insights">
 <div class="eyebrow">Forward-looking finances</div><h1 class="heading">Prediction & advice</h1><p class="sub">Forecasts are estimates based on the transactions entered for this month. More history improves the signal.</p>
 <div class="grid two"><div class="card"><div class="metric-label">PROJECTED MONTH-END SPEND</div><div class="metric" id="projectedSpend">₹0</div><p class="muted" style="font-size:12px" id="projectionNote">Waiting for transaction data.</p></div><div class="card"><div class="metric-label">PROJECTED MONTH-END BALANCE</div><div class="metric green" id="projectedBalance">₹0</div><p class="muted" style="font-size:12px" id="balanceNote">Based on current pace.</p></div></div>
@@ -178,6 +201,7 @@ const newId=()=>(window.crypto&&crypto.randomUUID&&crypto.randomUUID())||Date.no
 function tidy(){
   for(const k of ['expenses','savings'])state[k]=(Array.isArray(state[k])?state[k]:[]).filter(isObj).map(x=>x.id?x:{...x,id:newId()});
   for(const k of ['income','goals','manualRules'])if(!isObj(state[k]))state[k]={};
+  state.debits=(Array.isArray(state.debits)?state.debits:[]).filter(isObj);if(!isObj(state.debitPaid))state.debitPaid={};
   if(!isObj(state.cardPaid))state.cardPaid={};
   if(!isObj(state.card))state.card={statementDay:14,dueDay:3};
   if(!['50-30-20','40-30-30'].includes(state.rule))state.rule='50-30-20';
@@ -210,7 +234,7 @@ const expenses=()=>monthExpenses(), monthSavings=()=>state.savings.filter(e=>e.d
 const daysInMonth=m=>new Date(Number(m.slice(0,4)),Number(m.slice(5,7)),0).getDate();
 const dayNo=()=>selectedMonth()===monthNow()?new Date().getDate():daysInMonth(selectedMonth());
 const rules={'50-30-20':{need:50,want:30,saving:20},'40-30-30':{need:40,want:30,saving:30}};
-document.addEventListener('goldline:show',e=>{if(e.detail==='dashboard'||e.detail==='insights')renderAll()});
+document.addEventListener('goldline:show',e=>{if(e.detail==='debits'||e.detail==='dashboard'||e.detail==='insights')renderAll()});
 $('monthLabel').textContent=new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
 $('monthInput').value=monthNow();$('expenseDate').value=today();
 $('incomeInput').value=income();suggestKind();
@@ -330,7 +354,58 @@ function renderMail(){
 $('mailId').onchange=()=>{const v=$('mailId').value.trim();if(v&&!$('mailId').checkValidity()){$('mailStatus').textContent='That email ID does not look right.';return}state.email=v;if(persist())$('mailStatus').textContent=v?'Email ID saved. It is copied for you when you send.':'Email ID removed.'};
 $('mailSend').onclick=()=>sendMonth($('mailMonth').value);
 $('mailDueSend').onclick=()=>sendMonth(prevMonth());
-function renderAll(){$('eraseOld').classList.toggle('hidden',!!state.erasedOnce||!(state.expenses.length||state.savings.length));let inc=income(),sp=spent();$('incomeInput').value=inc||'';$('incomeMetric').textContent=money(inc);$('spentMetric').textContent=money(sp);$('balanceMetric').textContent=money(inc-sp-saved());$('balanceMetric').className='metric '+(inc-sp-saved()>=0?'green':'red');$('savedMetric').textContent=money(saved());$('savingRateMetric').textContent=(inc?Math.round(saved()/inc*100):0)+'%';for(const draw of [renderMail,renderCard,renderAllocation,renderRows,renderSavings,drawTrend,drawDonut,renderInsights]){try{draw()}catch(e){console.error(e)}}}
+/* Standard debits: a monthly list. Paid = a linked expense or saving exists for that month. */
+let editingDebit=null;
+const dueOn=(d,m)=>{const [y,mo]=m.split('-').map(Number);return `${m}-${pad(Math.min(d.day,new Date(y,mo,0).getDate()))}`};
+function paidRecord(d,m){const p=state.debitPaid[m]&&state.debitPaid[m][d.id];return p&&(d.type==='saving'?state.savings:state.expenses).some(x=>x.id===p.recordId)?p:null}
+const debitList=m=>state.debits.filter(d=>m>=d.from).sort((a,b)=>a.day-b.day);
+function renderDebits(){
+  if(!$('debitMonth').value)$('debitMonth').value=monthNow();
+  const m=$('debitMonth').value,now=today();
+  $('debitRows').innerHTML=debitList(m).map(d=>{
+    const due=dueOn(d,m),p=paidRecord(d,m),cls=p?'paid':now>due?'late':'unpaid';
+    return `<tr><td>${new Date(due+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</td><td>${d.type==='saving'?'Saving':'Expenses'}</td><td><button type="button" class="link" data-debit="${esc(d.id)}">${esc(d.category)}</button></td><td>${money(d.amount)}</td><td><select class="status ${cls}" data-status="${esc(d.id)}" aria-label="Payment status for ${esc(d.category)}"><option value="unpaid"${p?'':' selected'}>${cls==='late'?'Overdue':'Unpaid'}</option><option value="paid"${p?' selected':''}>Paid</option></select></td></tr>`;
+  }).join('')||'<tr><td colspan="5" class="muted">No standard debits for this month.</td></tr>';
+  const [y,mo]=m.split('-').map(Number),prev=ymd(y,mo-2,1).slice(0,7),missed=debitList(prev).filter(d=>!paidRecord(d,prev)&&today()>dueOn(d,prev)).length;
+  $('debitCarry').textContent=`${missed} payment(s) from the previous month are not marked paid. Change the month to see them.`;
+  $('debitCarry').classList.toggle('hidden',!missed);
+  $('debitRows').querySelectorAll('[data-status]').forEach(x=>x.onchange=()=>setPaid(x.dataset.status,m,x.value==='paid'));
+  $('debitRows').querySelectorAll('[data-debit]').forEach(x=>x.onclick=()=>editDebit(x.dataset.debit));
+}
+function setPaid(id,m,paid){
+  const d=state.debits.find(x=>String(x.id)===id);if(!d)return;
+  const list=d.type==='saving'?'savings':'expenses',old=paidRecord(d,m);
+  if(paid&&!old){
+    const rec={id:newId(),date:today(),amount:d.amount,category:d.category,description:'Standard debit'};
+    if(d.type!=='saving'){rec.kind=classify(d.category,'');rec.payment=d.payment||'Bank transfer'}
+    state[list]=[...state[list],rec];
+    state.debitPaid[m]={...state.debitPaid[m],[d.id]:{recordId:rec.id,date:rec.date}};
+  }else if(!paid&&old){
+    if(!confirm('Mark as unpaid? The entry it added will be removed.'))return renderDebits();
+    state[list]=state[list].filter(x=>x.id!==old.recordId);delete state.debitPaid[m][d.id];
+  }
+  save();
+}
+function debitCategoryChanged(){const o=$('debitCategory').selectedOptions[0];$('debitPayField').classList.toggle('hidden',!!o&&o.dataset.type==='saving')}
+function resetDebit(){editingDebit=null;$('debitForm').reset();$('debitDate').value=today();$('debitPayment').value='Bank transfer';$('debitTitle').textContent='Add a standard debit';$('debitSubmit').textContent='Add to list';$('debitCancel').classList.add('hidden');$('debitDelete').classList.add('hidden');debitCategoryChanged()}
+function editDebit(id){
+  const d=state.debits.find(x=>String(x.id)===id);if(!d)return;editingDebit=d.id;
+  $('debitDate').value=dueOn(d,$('debitMonth').value);$('debitAmount').value=d.amount;$('debitPayment').value=d.payment||'Bank transfer';
+  const o=[...$('debitCategory').options].find(o=>o.value===d.category&&o.dataset.type===d.type);if(o)o.selected=true;
+  $('debitTitle').textContent='Edit standard debit';$('debitSubmit').textContent='Save changes';$('debitCancel').classList.remove('hidden');$('debitDelete').classList.remove('hidden');debitCategoryChanged();
+  $('debitForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('debitForm').onsubmit=e=>{e.preventDefault();const date=$('debitDate').value,amount=Number($('debitAmount').value),o=$('debitCategory').selectedOptions[0];if(!date||!(amount>0)||!o)return;
+  const item={id:editingDebit||newId(),day:Number(date.slice(8)),type:o.dataset.type,category:o.value,amount,payment:$('debitPayment').value};
+  if(editingDebit)state.debits=state.debits.map(d=>d.id===editingDebit?{...d,...item}:d);
+  else state.debits=[...state.debits,{...item,from:date.slice(0,7)<monthNow()?date.slice(0,7):monthNow()}];
+  resetDebit();save()};
+$('debitCategory').onchange=debitCategoryChanged;
+$('debitCancel').onclick=resetDebit;
+$('debitDelete').onclick=()=>{if(!confirm('Delete this standard debit? Entries already recorded are kept.'))return;state.debits=state.debits.filter(d=>d.id!==editingDebit);resetDebit();save()};
+$('debitMonth').onchange=renderDebits;
+resetDebit();
+function renderAll(){$('eraseOld').classList.toggle('hidden',!!state.erasedOnce||!(state.expenses.length||state.savings.length));let inc=income(),sp=spent();$('incomeInput').value=inc||'';$('incomeMetric').textContent=money(inc);$('spentMetric').textContent=money(sp);$('balanceMetric').textContent=money(inc-sp-saved());$('balanceMetric').className='metric '+(inc-sp-saved()>=0?'green':'red');$('savedMetric').textContent=money(saved());$('savingRateMetric').textContent=(inc?Math.round(saved()/inc*100):0)+'%';for(const draw of [renderDebits,renderMail,renderCard,renderAllocation,renderRows,renderSavings,drawTrend,drawDonut,renderInsights]){try{draw()}catch(e){console.error(e)}}}
 function csv(){let rows=[['Date','Amount INR','Category','Type','Payment','Description'],...expenses().map(e=>[e.date,e.amount,e.category,e.kind,e.payment,e.description||''])];return rows.map(r=>r.map(v=>{let t=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'}).join(',')).join('\n')}
 function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 $('exportCsv').onclick=()=>download(`moneymarg-expenses-${selectedMonth()}.csv`,'\ufeff'+csv(),'text/csv;charset=utf-8');
@@ -340,7 +415,7 @@ function applyBackup(b){
   try{const now=localStorage.getItem(key);if(now)localStorage.setItem(key+'-before-restore',now)}
   catch(e){if(!confirm('A safety copy of the current data could not be made. Restore anyway?'))return false}
   const next={...state,...b};
-  for(const k of ['savings','goals','manualRules','card','cardPaid','email','sentMonth'])if(b[k]==null)next[k]=state[k];
+  for(const k of ['savings','goals','manualRules','card','cardPaid','email','sentMonth','debits','debitPaid'])if(b[k]==null)next[k]=state[k];
   state=next;tidy();locked=false;$('dataWarning').classList.add('hidden');
   resetForm();resetSaving();
   const ok=persist();renderAll();return ok;
